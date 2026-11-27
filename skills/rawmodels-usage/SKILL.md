@@ -1,0 +1,31 @@
+---
+name: rawmodels-usage
+description: Check how much of the RawModels subscription (5-hour and monthly output tokens) is left, or diagnose why RawModels is missing from the provider usage card.
+---
+
+# RawModels usage
+
+The RawModels Usage plugin publishes the RawModels subscription allowance as a
+provider-usage source. It appears in the usage card under the Pi tab as
+**RawModels**, one account per machine where pi is logged in to RawModels.
+
+## Read usage
+
+```sh
+bb plugin rpc call rawmodels-usage provider-usage.v1.listResources --input '{}'
+bb plugin rpc call rawmodels-usage provider-usage.v1.getResource --input '{"resourceId":"<host-id>","refresh":true}'
+```
+
+`usedPercent` includes tokens reserved by running requests. Windows: `five-hour`
+(rolling 5 hours) and `monthly`.
+
+## Missing or failing
+
+- Not listed: the machine has no RawModels login. Run `pi`, then
+  `/login rawmodels`, or set `RAWMODELS_API_KEY` for that machine.
+- `expired`: the key was revoked on rawmodels.ai. Log in again in pi.
+- `error`: see the message; the raw response is available with
+  `bb plugin rpc call rawmodels-usage rawmodels-usage.v1.raw --input '{"hostId":"<host-id>"}'`
+  (never contains the key).
+
+Never read pi's `auth.json` yourself; the plugin's host entry handles the key.

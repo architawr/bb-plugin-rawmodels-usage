@@ -1,0 +1,62 @@
+{
+  "name": "bb-plugin-rawmodels-usage",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "bb": ">=0.50",
+    "bbPluginSdk": ">=0.6.157"
+  },
+  "bb": {
+    "name": "RawModels Usage",
+    "description": "RawModels subscription allowance in the provider usage card.",
+    "branding": {
+      "icon": "Gauge"
+    },
+    "server": "./server.ts",
+    "host": "./host.ts",
+    "skills": [
+      "skills"
+    ]
+  },
+  "dependencies": {
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.157",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  },
+  "description": "Shows your RawModels subscription allowance (5-hour and monthly output tokens) in bb's provider usage card, using the login pi already has.",
+  "license": "MIT",
+  "author": "architawr",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/architawr/bb-plugin-rawmodels-usage.git"
+  },
+  "homepage": "https://github.com/architawr/bb-plugin-rawmodels-usage#readme",
+  "keywords": [
+    "bb-plugin",
+    "rawmodels",
+    "pi",
+    "usage",
+    "quota",
+    "subscription"
+  ],
+  "files": [
+    "server.ts",
+    "host.ts",
+    "contract.ts",
+    "mapping.ts",
+    "dist/*.js",
+    "dist/*.meta.json",
+    "!dist/*.map",
+    "skills",
+    "README.md",
+    "LICENSE",
+    "PLUGIN_OVERVIEW.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/"
+  }
+}

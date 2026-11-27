@@ -36,7 +36,8 @@ The subscription is an account-wide token pool, so new RawModels models need no 
 ## Diagnostics
 
 ```sh
-bb plugin rpc call rawmodels-usage rawmodels-usage.v1.raw --input '{"hostId":"<host-id>"}'
+echo '{"hostId":"<host-id>"}' > /tmp/raw.json
+bb plugin rpc call rawmodels-usage rawmodels-usage.v1.raw --input-file /tmp/raw.json
 ```
 
 returns the raw `/v1/subscription` body seen from one machine (never the key). `bb machine list` shows host IDs.

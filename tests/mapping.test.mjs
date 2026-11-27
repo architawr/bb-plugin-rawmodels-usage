@@ -14,6 +14,30 @@ test("maps 5-hour and monthly windows with reserved tokens", () => {
   assert.equal(result.planLabel, "Code agent");
 });
 
+test("maps the real /v1/subscription response", () => {
+  const result = mapSubscription({
+    object: "subscription",
+    active: true,
+    models: ["antislop"],
+    token_counting: "output_only",
+    monthly: { limit_tokens: 100000000, used_tokens: 20000000, reserved_tokens: 5000000, remaining_tokens: 75000000, resets_at: "2026-12-27T15:40:14.000Z" },
+    rolling_window: { hours: 5, limit_tokens: 15000000, used_tokens: 3000000, reserved_tokens: 0, remaining_tokens: 12000000, resets_at: "2026-11-27T21:09:36.686Z" },
+    overage: "prepaid_credit",
+  });
+  assert.deepEqual(result, {
+    ok: true,
+    planLabel: "Subscription · antislop",
+    windows: [
+      { kind: "five-hour", id: "five-hour", label: "5 hours", usedPercent: 20, resetsAt: "2026-11-27T21:09:36.686Z", model: null, cost: null },
+      { kind: "custom", id: "monthly", label: "Monthly", usedPercent: 25, resetsAt: "2026-12-27T15:40:14.000Z", model: null, cost: null },
+    ],
+  });
+});
+
+test("inactive subscription has no windows", () => {
+  assert.deepEqual(mapSubscription({ object: "subscription", active: false }), { ok: true, planLabel: "No subscription", windows: [] });
+});
+
 test("derives used from remaining", () => {
   const result = mapSubscription({ window_5h: { limit: 100, remaining: 40 }, month: { limit: 1000, remaining: 1000 } });
   assert.deepEqual(result.windows.map((w) => w.usedPercent), [60, 0]);

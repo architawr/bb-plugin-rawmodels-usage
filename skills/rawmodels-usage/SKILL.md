@@ -11,10 +11,16 @@ provider-usage source. It appears in the usage card under the Pi tab as
 
 ## Read usage
 
+`bb plugin rpc call` reads its input from a JSON file:
+
 ```sh
-bb plugin rpc call rawmodels-usage provider-usage.v1.listResources --input '{}'
-bb plugin rpc call rawmodels-usage provider-usage.v1.getResource --input '{"resourceId":"<host-id>","refresh":true}'
+echo '{}' > "$TMPDIR/list.json"
+bb plugin rpc call rawmodels-usage provider-usage.v1.listResources --input-file "$TMPDIR/list.json"
+echo '{"resourceId":"<host-id>","refresh":true}' > "$TMPDIR/get.json"
+bb plugin rpc call rawmodels-usage provider-usage.v1.getResource --input-file "$TMPDIR/get.json"
 ```
+
+The resource ID is the machine's host ID (`bb machine list`).
 
 `usedPercent` includes tokens reserved by running requests. Windows: `five-hour`
 (rolling 5 hours) and `monthly`.
@@ -25,7 +31,7 @@ bb plugin rpc call rawmodels-usage provider-usage.v1.getResource --input '{"reso
   `/login rawmodels`, or set `RAWMODELS_API_KEY` for that machine.
 - `expired`: the key was revoked on rawmodels.ai. Log in again in pi.
 - `error`: see the message; the raw response is available with
-  `bb plugin rpc call rawmodels-usage rawmodels-usage.v1.raw --input '{"hostId":"<host-id>"}'`
+  `rawmodels-usage.v1.raw` with `{"hostId":"<host-id>"}` in the input file
   (never contains the key).
 
 Never read pi's `auth.json` yourself; the plugin's host entry handles the key.

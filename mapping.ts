@@ -59,8 +59,42 @@ function windowFrom(obj: Json, path: string): UsageWindow | null {
   };
 }
 
+function planLabelOf(body: Json): string {
+  const models = Array.isArray(body.models) ? body.models.filter((m): m is string => typeof m === "string") : [];
+  return models.length > 0 ? `Subscription · ${models.join(", ")}` : "Subscription";
+}
+
+// The documented shape (Nov 2026):
+// { object: "subscription", active, models: [...], token_counting: "output_only",
+//   monthly:        { limit_tokens, used_tokens, reserved_tokens, remaining_tokens, resets_at },
+//   rolling_window: { hours: 5, limit_tokens, used_tokens, reserved_tokens, remaining_tokens, resets_at },
+//   overage: "prepaid_credit" }
+function mapKnownShape(body: Json): MappedSubscription | null {
+  if (body.object !== "subscription") return null;
+  if (body.active === false) return { ok: true, planLabel: "No subscription", windows: [] };
+  const windows: UsageWindow[] = [];
+  if (isObject(body.rolling_window)) {
+    const hours = num(body.rolling_window.hours) ?? 5;
+    const window = windowFrom(body.rolling_window, ".rolling_window");
+    if (window) {
+      windows.push(
+        hours === 5
+          ? window
+          : { ...window, kind: "custom", id: `rolling-${hours}h`, label: `${hours} hours` },
+      );
+    }
+  }
+  if (isObject(body.monthly)) {
+    const window = windowFrom(body.monthly, ".monthly");
+    if (window) windows.push(window);
+  }
+  return windows.length > 0 ? { ok: true, planLabel: planLabelOf(body), windows } : null;
+}
+
 export function mapSubscription(body: unknown): MappedSubscription {
   if (!isObject(body)) return { ok: false, message: "RawModels returned an unexpected subscription response." };
+  const known = mapKnownShape(body);
+  if (known) return known;
   const windows = new Map<string, UsageWindow>();
   const visit = (value: unknown, path: string, depth: number) => {
     if (!isObject(value) || depth > 4) return;

@@ -26,7 +26,7 @@ test("maps the real /v1/subscription response", () => {
   });
   assert.deepEqual(result, {
     ok: true,
-    planLabel: "Subscription · antislop",
+    planLabel: "RawModels · antislop",
     windows: [
       { kind: "five-hour", id: "five-hour", label: "5 hours", usedPercent: 20, resetsAt: "2026-11-27T21:09:36.686Z", model: null, cost: null },
       { kind: "custom", id: "monthly", label: "Monthly", usedPercent: 25, resetsAt: "2026-12-27T15:40:14.000Z", model: null, cost: null },
@@ -36,6 +36,12 @@ test("maps the real /v1/subscription response", () => {
 
 test("inactive subscription has no windows", () => {
   assert.deepEqual(mapSubscription({ object: "subscription", active: false }), { ok: true, planLabel: "No subscription", windows: [] });
+});
+
+test("rounds percent to one decimal", () => {
+  const result = mapSubscription({ object: "subscription", active: true, models: [], rolling_window: { hours: 5, limit_tokens: 15000000, used_tokens: 283, reserved_tokens: 0 }, monthly: { limit_tokens: 3, used_tokens: 1, reserved_tokens: 0 } });
+  assert.deepEqual(result.windows.map((w) => w.usedPercent), [0, 33.3]);
+  assert.equal(result.planLabel, "RawModels");
 });
 
 test("derives used from remaining", () => {

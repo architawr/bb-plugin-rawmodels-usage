@@ -52,7 +52,7 @@ function windowFrom(obj: Json, path: string): UsageWindow | null {
   if (!name) return null;
   return {
     ...name,
-    usedPercent: Math.max(0, ((used + reserved) / limit) * 100),
+    usedPercent: Math.round(Math.max(0, ((used + reserved) / limit) * 100) * 10) / 10,
     resetsAt: resetOf(obj),
     model: null,
     cost: null,
@@ -61,7 +61,7 @@ function windowFrom(obj: Json, path: string): UsageWindow | null {
 
 function planLabelOf(body: Json): string {
   const models = Array.isArray(body.models) ? body.models.filter((m): m is string => typeof m === "string") : [];
-  return models.length > 0 ? `Subscription · ${models.join(", ")}` : "Subscription";
+  return models.length > 0 ? `RawModels · ${models.join(", ")}` : "RawModels";
 }
 
 // The documented shape (Nov 2026):
@@ -117,7 +117,7 @@ export function mapSubscription(body: unknown): MappedSubscription {
   const order = ["five-hour", "daily", "weekly", "monthly"];
   return {
     ok: true,
-    planLabel: planName ?? "Subscription",
+    planLabel: planName ?? "RawModels",
     windows: [...windows.values()].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)),
   };
 }
